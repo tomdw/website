@@ -32,11 +32,10 @@ export interface StewardshipRole {
 export const SITE = {
   /**
    * Canonical site URL (always with trailing slash).
-   * When moving to a custom domain (e.g. https://tomdewolf.be/), update this single line
-   * and rebuild: canonical URL, Open Graph tags, JSON-LD, sitemap.xml, robots.txt,
-   * and llms.txt all derive from this value automatically.
+   * Canonical URL, Open Graph tags, JSON-LD, sitemap.xml, robots.txt, and llms.txt
+   * all derive from this single value automatically at build time.
    */
-  url: 'https://tomdw.github.io/website/',
+  url: 'https://www.tomdewolf.be/',
   title: 'Tom De Wolf — Systems Architect, Researcher & Author',
   description:
     'Tom De Wolf — Systems architect, PhD in Multi-Agent Systems, martinFowler.com author, Bitol TSC member, and speaker on data product platforms, Agentic AI, Data Mesh, Platform Engineering, and open data standards.',
