@@ -24,6 +24,9 @@ async function main() {
     await viteBuild({
       root: ROOT,
       logLevel: 'silent',
+      define: {
+        'import.meta.env.BASE_URL': JSON.stringify('./'),
+      },
       build: {
         ssr: resolve(ROOT, 'src/entry-server.tsx'),
         outDir: ssrOutDir,
@@ -44,6 +47,11 @@ async function main() {
     )
 
     const appHtml = renderApp()
+    if (/(?:src|srcSet|href)="\/[^/]/.test(appHtml)) {
+      throw new Error(
+        'Prerendered HTML contains root-relative asset paths (expected subpath-safe ./ paths).',
+      )
+    }
     const { headTags, llmsTxt, robotsTxt, sitemapXml } = buildSeoArtifacts()
 
     let html = readFileSync(DIST_HTML_PATH, 'utf8')

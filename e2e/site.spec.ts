@@ -112,7 +112,11 @@ test('prerendered HTML, SEO metadata, llms.txt, and optimized assets are served 
   expect(html).toContain('application/ld+json')
   expect(html).toContain('rel="canonical"')
   expect(html).toContain('property="og:image"')
-  expect(html).toContain('tom-de-wolf.webp')
+  expect(html).toContain('srcSet="./tom-de-wolf.webp"')
+  expect(html).toContain('src="./tom-de-wolf.png"')
+  expect(html).toContain('src="./meetup-8-hasselt.jpg"')
+  // Ensure no subpath-breaking root-relative asset paths exist in prerendered HTML
+  expect(html).not.toMatch(/(?:src|srcSet|href)="\/[^/]/)
 
   // Machine-readable SEO / Agent SEO files & optimized media
   for (const path of ['/llms.txt', '/robots.txt', '/sitemap.xml', '/og-card.png', '/tom-de-wolf.webp']) {
