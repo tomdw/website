@@ -1,0 +1,69 @@
+name: Monthly Sketchbook Sync Reminder
+
+on:
+  schedule:
+    # Runs monthly on the 1st of every month at 09:00 UTC (10:00 CET / 11:00 CEST)
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Open monthly Sketchbook sync reminder issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          LABEL="sketchbook-sync"
+
+          gh label create "$LABEL" \
+            --repo "$REPO" \
+            --description "Monthly Sketchbook Instagram sync reminder" \
+            --color "1438D6" \
+            --force
+
+          EXISTING=$(gh issue list \
+            --repo "$REPO" \
+            --label "$LABEL" \
+            --state open \
+            --json number,url \
+            --jq '.[0].url // empty')
+
+          if [ -n "$EXISTING" ]; then
+            echo "An open Sketchbook sync reminder already exists: ${EXISTING}"
+            exit 0
+          fi
+
+          MONTH=$(date -u +%Y-%m)
+          gh issue create \
+            --repo "$REPO" \
+            --title "Monthly reminder: sync Sketchbook from Instagram (${MONTH})" \
+            --label "$LABEL" \
+            --assignee "tomdw" \
+            --body "$(cat <<'EOF'
+          Time for the monthly local sync of public [`@tom_dewolf`](https://www.instagram.com/tom_dewolf/) drawings into `src/data/sketchbook-posts.json` (run locally so Instagram doesn't login-gate datacenter IPs).
+
+          ### Steps
+          ```bash
+          git checkout main && git pull origin main
+          git checkout -b chore/sync-sketchbook
+          npm run sync:sketchbook
+          ```
+
+          If `src/data/sketchbook-posts.json` has new posts:
+          ```bash
+          npm test && npm run build && npm run test:e2e
+          git add src/data/sketchbook-posts.json
+          git commit -m "chore(sketchbook): sync Instagram posts"
+          git push -u origin chore/sync-sketchbook
+          gh pr create --base main --head chore/sync-sketchbook --title "chore(sketchbook): sync Instagram posts" --body "Synced latest public @tom_dewolf drawings into src/data/sketchbook-posts.json."
+          ```
+
+          Close this issue once synced (or if no new drawings were posted this month).
+          EOF
+          )"

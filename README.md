@@ -33,4 +33,5 @@ npm run sync:sketchbook
 
 - `.github/workflows/deploy.yml` (`Build, Test & Deploy`) — runs Vitest unit/data tests, typechecks & builds, and executes Playwright E2E tests (desktop & mobile) on every pull request and push to `main`, deploying `dist/` to **GitHub Pages** on `main` pushes. In your repository settings, enable **Settings → Pages → Source: GitHub Actions**.
 - `.github/workflows/auto-merge.yml` — triggered via `workflow_run` after `Build, Test & Deploy` succeeds on a `dependabot[bot]` PR, squash-merging Dependabot updates automatically while keeping PRs from other authors manual.
+- `.github/workflows/remind-sketchbook-sync.yml` — opens a monthly GitHub Issue assigned to `@tomdw` on the 1st of each month (skipping if one is already open) reminding you to run `npm run sync:sketchbook` locally.
 - `.github/dependabot.yml` — keeps pinned GitHub Actions and npm dependencies updated monthly (grouping the Vite toolchain together to avoid peer-dependency conflicts).
