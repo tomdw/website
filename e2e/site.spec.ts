@@ -109,6 +109,7 @@ test('prerendered HTML, SEO metadata, llms.txt, and optimized assets are served 
   const html = await htmlRes.text()
   expect(html).toContain('Tom De Wolf')
   expect(html).toContain('Data Product Platform Navigator')
+  expect(html).toContain('https://www.googletagmanager.com/gtm.js?id=GTM-PZBW94Z5')
   expect(html).toContain('application/ld+json')
   expect(html).toContain('rel="canonical"')
   expect(html).toContain('property="og:image"')
