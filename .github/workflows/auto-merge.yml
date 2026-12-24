@@ -2,7 +2,7 @@ name: Auto-merge Dependabot PRs
 
 on:
   workflow_run:
-    workflows: ['Build, Test & Deploy']
+    workflows: ['PR Checks']
     types: [completed]
     branches:
       - 'dependabot/**'
