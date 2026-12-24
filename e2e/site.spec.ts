@@ -28,6 +28,16 @@ test('main page renders cleanly with local assets and zero errors', async ({ pag
     .poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
     .toBe(true)
 
+  // Favicon and Apple touch icon assets resolve cleanly
+  const iconHrefs = await page
+    .locator('head link[rel="icon"], head link[rel="apple-touch-icon"]')
+    .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href))
+  expect(iconHrefs.length).toBeGreaterThanOrEqual(3)
+  for (const href of iconHrefs) {
+    const res = await page.request.get(href)
+    expect(res.status(), `icon ${href}`).toBe(200)
+  }
+
   // Featured exhibition cards (1 lead + 2 secondary + 3 cinema grid)
   await expect(page.locator('#talks-writing article')).toHaveCount(6)
 
