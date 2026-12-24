@@ -29,6 +29,37 @@ export interface StewardshipRole {
   organization: string
 }
 
+export const SITE = {
+  /**
+   * Canonical site URL (always with trailing slash).
+   * When moving to a custom domain (e.g. https://tomdewolf.be/), update this single line
+   * and rebuild: canonical URL, Open Graph tags, JSON-LD, sitemap.xml, robots.txt,
+   * and llms.txt all derive from this value automatically.
+   */
+  url: 'https://tomdw.github.io/website/',
+  title: 'Tom De Wolf — Systems Architect, Researcher & Author',
+  description:
+    'Tom De Wolf — Systems architect, PhD in Multi-Agent Systems, martinFowler.com author, Bitol TSC member, and speaker on data product platforms, Agentic AI, Data Mesh, Platform Engineering, and open data standards.',
+  locale: 'en_US',
+  themeColor: '#141D2F',
+  ogImagePath: 'og-card.png',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: 'Tom De Wolf — Systems Architect, Researcher & Author',
+  knowsAbout: [
+    'Data Mesh',
+    'Data Product Platforms',
+    'Platform Engineering',
+    'Agentic AI',
+    'Multi-Agent Systems',
+    'Domain-Driven Design',
+    'Data Contracts',
+    'Open Data Contract Standard (ODCS)',
+    'Open Data Product Standard (ODPS)',
+    'Evolutionary Architecture',
+  ],
+} as const
+
 export const PROFILE = {
   name: 'Tom De Wolf',
   headline:

@@ -25,13 +25,18 @@ export function Hero() {
           {/* Portrait plate: crisp exhibition print whose midnight-navy sweater lands directly on the navy band below */}
           <div className="hero-stage hero-stage-delay-1 flex justify-center lg:col-span-5 lg:justify-end">
             <figure className="relative w-full max-w-[330px] overflow-hidden border border-rule border-b-0 bg-[#f7f7f5] sm:max-w-[360px] lg:max-w-[390px]">
-              <img
-                src={`${import.meta.env.BASE_URL}tom-de-wolf.png`}
-                alt="Portrait of Tom De Wolf"
-                width={1000}
-                height={1339}
-                className="block aspect-[4/5] w-full select-none object-cover object-top"
-              />
+              <picture>
+                <source srcSet={`${import.meta.env.BASE_URL}tom-de-wolf.webp`} type="image/webp" />
+                <img
+                  src={`${import.meta.env.BASE_URL}tom-de-wolf.png`}
+                  alt="Portrait of Tom De Wolf"
+                  width={1000}
+                  height={1339}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="block aspect-[4/5] w-full select-none object-cover object-top"
+                />
+              </picture>
             </figure>
           </div>
         </div>

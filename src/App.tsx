@@ -6,6 +6,7 @@ import { TalksAndWriting } from './components/TalksAndWriting'
 import { TopNav, type PageRoute } from './components/TopNav'
 
 function getPageFromHash(): PageRoute {
+  if (typeof window === 'undefined') return 'home'
   return window.location.hash.startsWith('#/sketchbook') ? 'sketchbook' : 'home'
 }
 

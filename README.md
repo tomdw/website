@@ -21,8 +21,8 @@ npm run test:e2e
 
 ## Updating Content
 
-- **Bio, talks, writing, links, and Sketchbook intro**: edit `src/data/content.ts`.
-- **Hero portrait**: replace `public/tom-de-wolf.png`.
+- **Site URL, SEO metadata, bio, talks, writing, links, and Sketchbook intro**: edit `src/data/content.ts`. Running `npm run build` automatically pre-renders `dist/index.html` and regenerates JSON-LD, Open Graph tags, `dist/llms.txt`, `dist/robots.txt`, and `dist/sitemap.xml` from `SITE` and `content.ts`.
+- **Hero portrait**: replace `public/tom-de-wolf.png` (and regenerate `public/tom-de-wolf.webp` / `public/og-card.png`).
 - **Sketchbook Instagram gallery** (`#/sketchbook`): run the zero-dependency Chrome sync script locally (Instagram login-gates cloud/datacenter IPs) to pull the latest public posts from `@tom_dewolf` in reverse-chronological order into `src/data/sketchbook-posts.json`:
 
 ```bash
