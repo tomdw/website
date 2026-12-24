@@ -9,3 +9,11 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:
+      vite-toolchain:
+        patterns:
+          - 'vite'
+          - '@vitejs/*'
+          - '@tailwindcss/vite'
+          - 'vitest'
+          - '@vitest/*'
