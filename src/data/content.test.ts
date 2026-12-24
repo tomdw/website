@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { PROFILE, SKETCHBOOK, SOCIAL_LINKS, WORKS } from './content'
+import { PROFILE, SITE, SKETCHBOOK, SOCIAL_LINKS, WORKS } from './content'
+import {
+  buildJsonLd,
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildSeoHeadTags,
+  buildSitemapXml,
+} from './seo'
 
 const MONTHS: Record<string, number> = {
   January: 1,
@@ -102,5 +109,46 @@ describe('SKETCHBOOK posts data', () => {
         prevDate = post.date
       }
     }
+  })
+})
+
+describe('SEO & Agent SEO artifacts', () => {
+  it('generates valid schema.org Person JSON-LD and canonical/OG head tags', () => {
+    const jsonLd = buildJsonLd()
+    expect(jsonLd['@context']).toBe('https://schema.org')
+    expect(jsonLd['@graph']).toHaveLength(3)
+
+    const person = jsonLd['@graph'].find((node) => node['@type'] === 'Person')
+    expect(person).toBeDefined()
+    expect(person?.name).toBe(PROFILE.name)
+    expect(person?.sameAs).toContain('https://www.linkedin.com/in/tomdw/')
+    expect(person?.sameAs).not.toContain('https://bitol.io/')
+    for (const awardWork of WORKS.filter((w) => w.category === 'Award')) {
+      expect(person?.award).toContain(awardWork.title)
+    }
+    expect(person?.award).toContain('Data Mesh Learning MVP (2024)')
+
+    const head = buildSeoHeadTags()
+    expect(head).toContain(`<link rel="canonical" href="${SITE.url}" />`)
+    expect(head).toContain(`property="og:image" content="${SITE.url}${SITE.ogImagePath}"`)
+    expect(head).toContain('application/ld+json')
+  })
+
+  it('generates complete llms.txt, robots.txt, and sitemap.xml from content.ts', () => {
+    const llms = buildLlmsTxt()
+    expect(llms).toContain(`# ${PROFILE.name}`)
+    expect(llms).toContain('martinFowler.com')
+    expect(llms).toContain('Bitol')
+    for (const work of WORKS) {
+      expect(llms).toContain(work.url)
+    }
+
+    const robots = buildRobotsTxt()
+    expect(robots).toContain('User-agent: *')
+    expect(robots).toContain(`Sitemap: ${SITE.url}sitemap.xml`)
+
+    const sitemap = buildSitemapXml('2026-12-24')
+    expect(sitemap).toContain(`<loc>${SITE.url}</loc>`)
+    expect(sitemap).toContain(`<loc>${SITE.url}llms.txt</loc>`)
   })
 })

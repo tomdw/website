@@ -99,3 +99,29 @@ test('sketchbook route renders header, Instagram link, and paginated embeds', as
 
   expect(pageErrors).toEqual([])
 })
+
+test('prerendered HTML, SEO metadata, llms.txt, and optimized assets are served cleanly', async ({
+  request,
+}) => {
+  // Raw HTML without JS must already contain prerendered content + JSON-LD + Open Graph
+  const htmlRes = await request.get('/')
+  expect(htmlRes.status()).toBe(200)
+  const html = await htmlRes.text()
+  expect(html).toContain('Tom De Wolf')
+  expect(html).toContain('Data Product Platform Navigator')
+  expect(html).toContain('application/ld+json')
+  expect(html).toContain('rel="canonical"')
+  expect(html).toContain('property="og:image"')
+  expect(html).toContain('tom-de-wolf.webp')
+
+  // Machine-readable SEO / Agent SEO files & optimized media
+  for (const path of ['/llms.txt', '/robots.txt', '/sitemap.xml', '/og-card.png', '/tom-de-wolf.webp']) {
+    const res = await request.get(path)
+    expect(res.status(), path).toBe(200)
+  }
+
+  const llmsTxt = await (await request.get('/llms.txt')).text()
+  expect(llmsTxt).toContain('# Tom De Wolf')
+  expect(llmsTxt).toContain('martinFowler.com')
+  expect(llmsTxt).toContain('Bitol')
+})
