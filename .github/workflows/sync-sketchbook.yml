@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: sync-sketchbook
@@ -47,17 +48,31 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Install dependencies and verify build
+      - name: Install dependencies, build, and run tests
         if: steps.diff.outputs.changed == 'true'
         run: |
           npm ci
+          npm test
           npm run build
+          npm run test:e2e
 
-      - name: Commit and push updated Sketchbook posts
+      - name: Push branch and open pull request
         if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          BRANCH="chore/sync-sketchbook"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
           git add src/data/sketchbook-posts.json
           git commit -m "chore(sketchbook): sync Instagram posts"
-          git push
+          git push --force-with-lease -u origin "$BRANCH"
+
+          if gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -q '^0$'; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(sketchbook): sync Instagram posts" \
+              --body "Automated monthly sync of public \`@tom_dewolf\` posts into \`src/data/sketchbook-posts.json\`. Unit tests, build, and Playwright E2E tests passed before opening this PR."
+          fi
