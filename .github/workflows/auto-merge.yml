@@ -1,8 +1,9 @@
 name: Auto-merge Dependabot PRs
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: ['Build, Test & Deploy']
+    types: [completed]
 
 permissions:
   contents: write
@@ -10,12 +11,28 @@ permissions:
 
 jobs:
   auto-merge:
-    if: github.actor == 'dependabot[bot]' && github.event.pull_request.draft == false
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Enable auto-merge on Dependabot PR
+      - name: Merge Dependabot PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge --auto --squash "$PR_URL"
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          REPO: ${{ github.repository }}
+        run: |
+          PR_NUMBER=$(gh api "repos/${REPO}/commits/${HEAD_SHA}/pulls" \
+            --jq "[.[] | select(.state == \"open\" and .draft == false and .user.login == \"dependabot[bot]\" and .head.sha == \"${HEAD_SHA}\" and .head.repo.full_name == \"${REPO}\")][0].number // empty")
+
+          if [ -z "$PR_NUMBER" ]; then
+            echo "No matching open Dependabot PR found for ${HEAD_BRANCH} (${HEAD_SHA})."
+            exit 0
+          fi
+
+          echo "Merging Dependabot PR #${PR_NUMBER}..."
+          gh pr merge --squash "$PR_NUMBER" --repo "$REPO" || \
+            gh pr merge --auto --squash "$PR_NUMBER" --repo "$REPO"
