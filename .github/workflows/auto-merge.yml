@@ -4,6 +4,8 @@ on:
   workflow_run:
     workflows: ['Build, Test & Deploy']
     types: [completed]
+    branches:
+      - 'dependabot/**'
 
 permissions:
   contents: write
