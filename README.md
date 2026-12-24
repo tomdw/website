@@ -31,7 +31,6 @@ npm run sync:sketchbook
 
 ## GitHub Actions
 
-- `.github/workflows/ci.yml` — runs on every push to `main` and pull request (including Dependabot PRs) to run Vitest unit/data tests, typecheck & build, and execute Playwright E2E tests at desktop and mobile viewports.
-- `.github/workflows/deploy.yml` — builds and deploys `dist/` to **GitHub Pages** on pushes to `main` (and after monthly Sketchbook sync runs). In your repository settings, enable **Settings → Pages → Source: GitHub Actions**.
+- `.github/workflows/deploy.yml` (`Build, Test & Deploy`) — runs Vitest unit/data tests, typechecks & builds, and executes Playwright E2E tests (desktop & mobile) on every pull request and push to `main`, deploying `dist/` to **GitHub Pages** on `main` pushes and after monthly Sketchbook sync runs. In your repository settings, enable **Settings → Pages → Source: GitHub Actions**.
 - `.github/workflows/sync-sketchbook.yml` — runs `npm run sync:sketchbook` on the 1st of each month (and via manual dispatch) and commits new posts when found.
 - `.github/dependabot.yml` — keeps pinned GitHub Actions and npm dependencies updated monthly.
